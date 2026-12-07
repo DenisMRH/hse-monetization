@@ -1,0 +1,106 @@
+% !TeX program = xelatex
+% Сборка: xelatex proposal.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=19mm,right=19mm,top=15mm,bottom=15mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{PTF55F.ttf}[
+  BoldFont=PTF75F.ttf, ItalicFont=PTF56F.ttf, BoldItalicFont=PTF76F.ttf]
+\setsansfont{PTS55F.ttf}[
+  BoldFont=PTS75F.ttf, ItalicFont=PTS56F.ttf, BoldItalicFont=PTS76F.ttf]
+\usepackage[english,russian]{babel}
+\usepackage{amsmath,amsfonts,booktabs}
+\usepackage{xcolor}
+\usepackage[unicode,breaklinks]{hyperref}
+\definecolor{ink}{HTML}{20292E}
+\definecolor{accent}{HTML}{214F68}
+\definecolor{rulecolor}{HTML}{A7BAC4}
+\hypersetup{
+  pdftitle={Одно место, два пассажира. Продажа билетов на поезд Москва — Тверь — Санкт-Петербург},
+  pdfsubject={Аукционы и монетизация. План курсового проекта DRC2},
+  pdflang={ru-RU}, colorlinks=true, urlcolor=accent, linkcolor=accent}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.3em}
+\newcommand{\parthead}[1]{%
+  \par\addvspace{6pt}{\sffamily\bfseries\color{accent}\fontsize{12}{14}\selectfont #1\par}%
+  \nopagebreak}
+\newcommand{\paper}[5][english]{%
+  \par\noindent\textbf{#2 (#3).} \href{#4}{\foreignlanguage{#1}{\textit{#5}}}. }
+
+\begin{document}
+\color{ink}
+{\sffamily\small\color{accent}Аукционы и монетизация\hfill Курсовой проект DRC2 · Неделя 1\par}
+\vspace{2pt}
+{\color{rulecolor}\hrule height 0.6pt}
+\vspace{7pt}
+{\sffamily\bfseries\fontsize{23}{26}\selectfont Одно место, два пассажира\par}
+{\sffamily\fontsize{12}{14}\selectfont Продажа билетов на поезд Москва~--- Тверь~--- Санкт-Петербург\par}
+\vspace{4pt}
+\textbf{Исследовательский вопрос.} Как соотношение спроса до и после Твери влияет на квоту
+для сквозных билетов и сколько рублей на рейс даёт её пересмотр в ходе продаж?
+
+\parthead{Модель}
+В поезде 100 мест одного класса. Одно кресло можно продать дважды, если в Твери сменится
+пассажир. Номера мест назначают перед отправлением. За 30 дней поступает по 6 заявок в день.
+Маршрут каждой заявки выбирается независимо. Вероятность сквозной поездки равна 0,4.
+Для короткой поездки вероятность первого участка равна \(s\), второго~--- \(1-s\).
+Перевозчик сразу принимает или отклоняет заявку.
+
+{\sffamily\fontsize{10}{12}\selectfont
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+\toprule
+\textbf{Билет} & \textbf{Москва~--- Тверь} & \textbf{Тверь~--- Петербург} & \textbf{Москва~--- Петербург}\\
+\midrule
+Тариф в модели, руб. & 1\,200 & 3\,400 & 4\,000\\
+Занятые участки & первый & второй & оба\\
+\bottomrule
+\end{tabular*}\par}
+
+Пусть \(x_1,x_2,x_3\)~--- продажи по трём маршрутам в порядке таблицы. Цель~--- максимизировать
+ожидаемую выручку \(\mathbb{E}[1200x_1+3400x_2+4000x_3]\). На каждом рейсе
+\(x_1+x_3\leq100\) и \(x_2+x_3\leq100\).
+
+\parthead{Три правила продажи}
+\textbf{По очереди.} Принимаю заявку, если на каждом участке её маршрута есть место.
+
+\textbf{Постоянная квота.} Выделяю \(k\) мест для сквозных поездок и по \(100-k\) для коротких
+на каждом участке. Выбираю \(k\) от 0 до 100 по максимальной средней выручке на обучающих рейсах.
+
+\textbf{Пересчёт квоты.} Начинаю с той же квоты. Каждые \(\Delta\) дней при остатках \(c_1,c_2\)
+перебираю \(k\) от 0 до \(\min(c_1,c_2)\) и беру лимиты \((c_1-k,c_2-k,k)\) с наибольшей прогнозной
+выручкой. Для каждого тарифа прогноз продаж при лимите \(b\) равен среднему \(\min(b,D)\)
+по обучающим рейсам, где \(D\)~--- число заявок по этому тарифу за оставшиеся дни.
+
+\parthead{Протокол и метрики}
+Варьирую \(s\) от 0,5 до 0,9 с шагом 0,1 и повторяю опыт с зеркальными долями \(1-s\).
+Во всех сценариях на рейс приходится 180 заявок, сквозные заявки поступают на тех же шагах.
+Все три правила начинают рейс со 100 свободных мест и получают одинаковый поток.
+
+Для каждого \(s\) делю целые рейсы по номерам, которые задают начальные значения генератора.
+На \textbf{train} (1--1000) оцениваю спрос и квоты, на \textbf{validation} (1001--1300) выбираю
+\(\Delta\) из 1, 3 и 5 дней по средней выручке. Затем фиксирую правила и сравниваю их
+на \textbf{test} (1301--1800).
+
+На графике покажу разницу выручки при пересчёте и постоянной квоте в рублях на рейс
+с 95\%-м доверительным интервалом (парный бутстреп по рейсам). В таблице для каждого \(s\)
+приведу начальную квоту, среднюю выручку, загрузку каждого участка и долю рейсов с превышением вместимости.
+
+\textbf{Минимум за три недели.} Симулятор, три правила, воспроизводимые график и таблица.
+
+\parthead{Литература}
+\begingroup
+\fontsize{9.5}{11.5}\selectfont
+\setlength{\parskip}{1.5pt}
+\paper[russian]{Бушуев, Шульман, Рочев}{2023}{https://doi.org/10.20295/1815-588X-2023-1-17-27}
+  {Результаты освоения пассажирских перевозок на направлении Москва~--- Санкт-Петербург в кризисные 2020--2021 годы}Сопоставляют фактический и прогнозный пассажиропоток на этом направлении.
+\paper{Ciancimino и др.}{1999}{https://doi.org/10.1287/trsc.33.2.168}
+  {A Mathematical Programming Approach for the Solution of the Railway Yield Management Problem}Распределяют места между парами станций с учётом вместимости участков.
+\paper{Bertsimas, de Boer}{2005}{https://doi.org/10.1287/opre.1040.0164}
+  {Simulation-Based Booking Limits for Airline Revenue Management}Используют симуляцию спроса для настройки лимитов продаж.
+\paper{Luo, Yan, Zhang}{2021}{https://doi.org/10.1016/j.jrtpm.2021.100270}
+  {An interactive booking-limit control for passenger railway revenue management}Сравнивают раздельные и взаимосвязанные квоты на железнодорожные билеты.
+\paper{Balseiro, Besbes, Pizarro}{2024}{https://doi.org/10.1287/opre.2023.2441}
+  {Survey of Dynamic Resource-Constrained Reward Collection Problems: Unified Model and Analysis}Дают общую модель решений с ограниченным запасом ресурса.
+\par\endgroup
+\end{document}
