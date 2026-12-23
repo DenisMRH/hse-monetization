@@ -1,0 +1,237 @@
+% !TeX program = xelatex
+% Сборка из папки slides: latexmk -xelatex slides.tex
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{PTS55F.ttf}[
+  BoldFont=PTS75F.ttf, ItalicFont=PTS56F.ttf, BoldItalicFont=PTS76F.ttf]
+\setmonofont{PTM55F.ttf}[Scale=0.95]
+\usepackage[russian]{babel}
+\usepackage{amsmath,booktabs,tikz}
+\definecolor{ink}{HTML}{20292E}
+\definecolor{accent}{HTML}{214F68}
+\definecolor{soft}{HTML}{E6EDF1}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{structure}{fg=accent}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{\vspace{5mm}\insertframetitle\par}
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamertemplate{footline}{\hfill\color{accent}\footnotesize\insertframenumber\hspace{6mm}\vspace{4mm}}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setlength{\parskip}{5pt}
+\graphicspath{{../results/}}
+\newcommand{\source}[1]{{\footnotesize\color{accent}#1\par}}
+
+\title{Одно место, два пассажира}
+\hypersetup{pdftitle={Одно место, два пассажира},pdfsubject={Защита курсового проекта DRC2}}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \vfill
+  {\color{accent}\small Аукционы и монетизация · Курсовой проект DRC\textsuperscript{2}\par}
+  \vspace{4mm}
+  {\bfseries\fontsize{30}{34}\selectfont Одно место, два пассажира\par}
+  \vspace{2mm}
+  {\large Продажа билетов на поезд Москва~--- Тверь~--- Санкт-Петербург\par}
+  \vspace{10mm}
+  Денис Ахрамеев
+  \vfill
+\end{frame}
+
+\begin{frame}{Пара коротких билетов выгоднее сквозного}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+    \foreach \x/\n in {0/Москва,5/Тверь,12/Петербург}{
+      \node[font=\small\bfseries] at (\x,2.75) {\n};
+      \draw[accent!35] (\x,2.45) -- (\x,-0.1);}
+    \fill[accent!75] (0.08,1.5) rectangle (4.92,2.15);
+    \fill[accent!75] (5.08,1.5) rectangle (11.92,2.15);
+    \node[white] at (2.5,1.825) {1\,200 руб.};
+    \node[white] at (8.5,1.825) {3\,400 руб.};
+    \fill[accent] (0.08,0.3) rectangle (11.92,0.95);
+    \node[white] at (6,0.625) {4\,000 руб.};
+    \node[anchor=west] at (12.2,1.825) {4\,600};
+    \node[anchor=west] at (12.2,0.625) {4\,000};
+  \end{tikzpicture}
+  \end{center}
+  \textbf{Вопрос.} Как соотношение спроса до и после Твери влияет на квоту для сквозных билетов
+  и сколько рублей на рейс даёт её пересмотр в ходе продаж?
+\end{frame}
+
+\begin{frame}{Это DRC\textsuperscript{2}: два ресурса и необратимые решения}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+    \begin{itemize}\setlength{\itemsep}{5pt}
+      \item 100 мест, 30 дней по 6 заявок, \(T=180\)
+      \item Заявка \(\theta_t\): маршрут, доля сквозных 0,4
+      \item \(s\): доля Москва~--- Тверь среди коротких
+      \item Действие \(a_t\): продать или отклонить
+      \item Ресурсы: места на двух участках
+    \end{itemize}
+    \column{0.44\textwidth}
+    \[\max_\pi\ \mathbb{E}\Bigl[\sum_t a_t\,p_{\theta_t}\Bigr]\]
+    \[\sum_t a_t A_{\theta_t}\le(100,100)\]
+    \centering на каждом рейсе
+  \end{columns}
+  \vspace{5mm}
+  Тарифы и спрос синтетические. Меняю только \(s\): от 0,1 до 0,9.
+\end{frame}
+
+\begin{frame}{Сравниваю три правила и два эталона}
+  \small
+  \begin{tabular}{@{}p{0.23\textwidth}p{0.70\textwidth}@{}}
+    \toprule
+    \textbf{По очереди} & Продаю, пока есть место на маршруте\\[3pt]
+    \textbf{Постоянная квота} & \(k\) мест сквозным, по \(100-k\) коротким. \(k\) выбрана на train\\[3pt]
+    \textbf{Пересчёт квоты} & Каждые \(\Delta\) дней заново выбираю \(k\) по остаткам мест\\
+    \midrule
+    Оптимум & Динамическое программирование, знает истинное \(s\)\\[3pt]
+    Известно будущее & Все заявки видны заранее, верхняя граница\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{4mm}
+  Прогноз для лимита \(b\): среднее \(\min(b,D)\) по обучающим рейсам, \(D\)~--- оставшийся спрос.
+\end{frame}
+
+\begin{frame}{Настройки зафиксированы до запуска на test}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+    \small
+    \begin{tabular}{@{}lrl@{}}
+      \toprule
+      Рейсы & Число & Что делаю\\
+      \midrule
+      train & 1000 & прогноз и \(k\)\\
+      validation & 300 & \(\Delta\) из 1, 3, 5 дней\\
+      test & 500 & итоговая оценка\\
+      \bottomrule
+    \end{tabular}
+    \column{0.44\textwidth}
+    \begin{itemize}\setlength{\itemsep}{5pt}
+      \item Номер рейса задаёт seed
+      \item Заявки одинаковы для всех правил
+      \item Правило не видит будущих заявок, это проверяет тест
+    \end{itemize}
+  \end{columns}
+  \vspace{6mm}
+  Метрики: выручка на рейс, загрузка участков, доля рейсов с превышением вместимости.
+  Интервалы 95\%: парный бутстреп по рейсам.
+\end{frame}
+
+\begin{frame}{Квота наименьшая, когда спрос на участки равен}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.66\textwidth}
+    \includegraphics[width=\linewidth]{fig_quota_slide}
+    \source{Train, 1000 рейсов}
+    \column{0.31\textwidth}
+    \small\setlength{\parskip}{8pt}%
+    При перекосе не хватает пар, и сквозной билет вытесняет только один короткий.
+
+    Билет за 1\,200 руб. уступать проще, чем за 3\,400. Поэтому справа квота выше.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Пересчёт добавляет 1,1--3,3 тыс. руб. на рейс}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.66\textwidth}
+    \includegraphics[width=\linewidth]{fig_gain_slide}
+    \source{Test, 500 рейсов на точку, 95\%-й интервал}
+    \column{0.31\textwidth}
+    \small\setlength{\parskip}{8pt}%
+    Это 0,27--0,82\% выручки.
+
+    На 21--37\% рейсов пересчёт хуже постоянной квоты.
+
+    Интервал \(\Delta\) почти не важен: разница до 0,3 тыс. руб.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{При перекосе главный выигрыш даёт сама квота}
+  \small
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    \(s\) & По очереди & Постоянная & Пересчёт & Оптимум & Известно будущее\\
+    \midrule
+    0,1 & 379,0 & 390,3 & 392,3 & 396,4 & 396,6\\
+    0,3 & 408,3 & 415,1 & 416,5 & 418,4 & 418,9\\
+    0,5 & 426,0 & 426,4 & 428,1 & 429,0 & 429,9\\
+    0,7 & 365,4 & 408,2 & 411,5 & 415,8 & 416,4\\
+    0,9 & 275,8 & 349,5 & 352,2 & 358,3 & 358,5\\
+    \bottomrule
+  \end{tabular}
+
+  \source{Test, 500 рейсов, средняя выручка, тыс. руб. Превышений вместимости нет}
+
+  \vspace{3mm}
+  \normalsize
+  При \(s=0{,}9\) квота даёт +73,7 тыс. руб., пересчёт ещё +2,6 тыс. До оптимума остаётся 6,1 тыс.
+\end{frame}
+
+\begin{frame}{Абляция: сложный прогноз полезен не всегда}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.64\textwidth}
+    \includegraphics[width=\linewidth]{fig_ablation_slide}
+    \source{Test, 500 рейсов на точку. Ниже~--- лучше}
+    \column{0.33\textwidth}
+    \small\setlength{\parskip}{8pt}%
+    С пересчётом при \(s\le0{,}4\) простое среднее лучше на 0,1--1,7 тыс. руб.
+
+    При \(s\ge0{,}6\) распределение лучше на 1,0--3,5 тыс. руб.
+
+    Вероятная причина: формула считает лимиты окончательными и лишний раз страхуется.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{При ошибке в \(s\) пересчёт теряет меньше}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.64\textwidth}
+    \includegraphics[width=\linewidth]{fig_shift_slide}
+    \source{Test, 500 рейсов на точку. Продавец считает, что \(s=0{,}5\)}
+    \column{0.33\textwidth}
+    \small\setlength{\parskip}{8pt}%
+    При \(s=0{,}9\) потеря 45,0 тыс. руб. у постоянной квоты и 16,7 тыс. у пересчёта.
+
+    При \(s\ge0{,}7\) верный прогноз без пересчёта лучше неверного с пересчётом на 11--17 тыс. руб.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ограничения и риски внедрения}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \textbf{Модель}
+    \begin{itemize}\setlength{\itemsep}{4pt}\small
+      \item Синтетические тарифы и спрос
+      \item Общий спрос постоянный, 180 заявок
+      \item Нет отмен и нескольких классов
+      \item Квоты раздельные, без вложенности
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Реальная платформа}
+    \begin{itemize}\setlength{\itemsep}{4pt}\small
+      \item Отклонённых заявок нет в истории продаж, спрос занижен
+      \item Отказ при свободных местах надо объяснять
+      \item Эффект меньше 1\%, для эксперимента нужны сотни рейсов
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Дальше: оценивать \(s\) прямо во время продаж}
+  \begin{enumerate}\setlength{\itemsep}{4pt}
+    \item Обновлять \(s\) по заявкам текущего рейса
+    \item Попробовать вложенные квоты и пороговые цены
+    \item Менять общий спрос и его профиль по дням
+  \end{enumerate}
+  \vspace{3mm}
+  \textbf{Повторить все результаты}
+\begin{semiverbatim}\small
+pip install -r requirements.txt
+python -m seats
+\end{semiverbatim}
+  \source{Сплит задан в seats/model.py, выбранные настройки в results/selected.json}
+  \source{github.com/DenisMRH/hse-monetization}
+\end{frame}
+
+\end{document}

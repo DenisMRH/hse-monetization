@@ -1,0 +1,92 @@
+{
+  "0.1": {
+    "distribution": {
+      "quota": 66,
+      "every": 5
+    },
+    "mean": {
+      "quota": 72,
+      "every": 1
+    }
+  },
+  "0.2": {
+    "distribution": {
+      "quota": 66,
+      "every": 5
+    },
+    "mean": {
+      "quota": 72,
+      "every": 1
+    }
+  },
+  "0.3": {
+    "distribution": {
+      "quota": 64,
+      "every": 3
+    },
+    "mean": {
+      "quota": 68,
+      "every": 1
+    }
+  },
+  "0.4": {
+    "distribution": {
+      "quota": 57,
+      "every": 3
+    },
+    "mean": {
+      "quota": 57,
+      "every": 1
+    }
+  },
+  "0.5": {
+    "distribution": {
+      "quota": 53,
+      "every": 1
+    },
+    "mean": {
+      "quota": 46,
+      "every": 1
+    }
+  },
+  "0.6": {
+    "distribution": {
+      "quota": 61,
+      "every": 3
+    },
+    "mean": {
+      "quota": 57,
+      "every": 3
+    }
+  },
+  "0.7": {
+    "distribution": {
+      "quota": 68,
+      "every": 3
+    },
+    "mean": {
+      "quota": 68,
+      "every": 3
+    }
+  },
+  "0.8": {
+    "distribution": {
+      "quota": 73,
+      "every": 3
+    },
+    "mean": {
+      "quota": 72,
+      "every": 3
+    }
+  },
+  "0.9": {
+    "distribution": {
+      "quota": 75,
+      "every": 3
+    },
+    "mean": {
+      "quota": 72,
+      "every": 3
+    }
+  }
+}
